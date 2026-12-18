@@ -22,19 +22,40 @@ android {
     sourceSets {
         main {
             assets.srcDir "assets"
+            jniLibs.srcDir "$buildDir/generated/jniLibs"
         }
     }
+}
+
+configurations {
+    natives
 }
 
 dependencies {
     implementation project(":core")
     implementation "com.badlogicgames.gdx:gdx-backend-android:1.13.5"
-    implementation "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-armeabi-v7a"
-    implementation "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-arm64-v8a"
-    implementation "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-x86"
-    implementation "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-x86_64"
-    implementation "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-armeabi-v7a"
-    implementation "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-arm64-v8a"
-    implementation "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-x86"
-    implementation "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-x86_64"
+    natives "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-x86"
+    natives "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-x86_64"
+    natives "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-x86"
+    natives "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-x86_64"
+}
+
+tasks.register("copyAndroidNatives", Copy) {
+    from {
+        configurations.natives.collect { zipTree(it) }
+    }
+    into "$buildDir/generated/jniLibs"
+    include "lib/**/*.so"
+    eachFile {
+        path = path.substring("lib/".length())
+    }
+    includeEmptyDirs = false
+}
+
+tasks.named("preBuild").configure {
+    dependsOn tasks.named("copyAndroidNatives")
 }
