@@ -6,6 +6,7 @@ General Information
 - Engine and Stack: libGDX (Java 17), Gradle.
 - Platforms: Android, iOS, and Desktop (Windows, Linux, macOS) via LWJGL3. No dedicated servers.
 - Game Modes: Local Area Network (LAN over Wi-Fi/Ethernet using UDP/TCP or KryoNet) and offline play with bots.
+- Languages: RU/EN.
 
 Module Structure
 - core/: Contains all main game logic, including the 3D scene (ModelBatch, PerspectiveCamera), movement and shooting physics, bot AI, LAN networking layer, UI, and controls.
