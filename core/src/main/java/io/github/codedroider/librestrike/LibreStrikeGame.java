@@ -780,7 +780,9 @@ public class LibreStrikeGame implements ApplicationListener {
             }
         }
         boolean firePressed = touchFire
-            || (Gdx.input.isCursorCatched() && Gdx.input.isButtonPressed(Input.Buttons.LEFT));
+            || (Gdx.app.getType() == com.badlogic.gdx.Application.ApplicationType.Desktop
+                && Gdx.input.isCursorCatched()
+                && Gdx.input.isButtonPressed(Input.Buttons.LEFT));
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             startReload();
