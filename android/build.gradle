@@ -44,16 +44,22 @@ dependencies {
     natives "com.badlogicgames.gdx:gdx-freetype-platform:1.13.5:natives-x86_64"
 }
 
-tasks.register("copyAndroidNatives", Copy) {
-    from {
-        configurations.natives.collect { zipTree(it) }
+tasks.register("copyAndroidNatives") {
+    inputs.files(configurations.natives)
+    outputs.dir("$buildDir/generated/jniLibs")
+    doLast {
+        configurations.natives.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+            def abi = artifact.classifier?.replaceFirst("^natives-", "")
+            if (!abi) {
+                throw new GradleException("Missing ABI classifier for ${artifact.name}")
+            }
+            copy {
+                from zipTree(artifact.file)
+                include "*.so"
+                into "$buildDir/generated/jniLibs/$abi"
+            }
+        }
     }
-    into "$buildDir/generated/jniLibs"
-    include "lib/**/*.so"
-    eachFile {
-        path = path.substring("lib/".length())
-    }
-    includeEmptyDirs = false
 }
 
 tasks.named("preBuild").configure {
