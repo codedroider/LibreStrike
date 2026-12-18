@@ -16,7 +16,6 @@ import com.badlogic.gdx.graphics.g3d.utils.ModelBuilder;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Array;
@@ -474,15 +473,19 @@ public class LibreStrikeGame implements ApplicationListener {
         fireCooldown = 0.12f;
         rayStart.set(camera.position);
         rayEnd.set(camera.direction).nor().scl(80f).add(rayStart);
+        direction.set(rayEnd).sub(rayStart);
+        float segmentLengthSquared = direction.len2();
         float best = 80f;
         Bot victim = null;
         for (int i = 0; i < bots.size; i++) {
             Bot bot = bots.items[i];
             if (bot.health <= 0f) continue;
-            closest.set(bot.position);
-            float distance = Intersector.distanceSegmentPoint(rayStart, rayEnd, closest);
+            closest.set(bot.position).sub(rayStart);
+            float projection = MathUtils.clamp(closest.dot(direction) / segmentLengthSquared, 0f, 1f);
+            closest.set(rayStart).mulAdd(direction, projection);
+            float distance = closest.dst(bot.position);
             if (distance < 0.65f) {
-                float along = rayStart.dst2(closest);
+                float along = rayStart.dst2(bot.position);
                 if (along < best * best) {
                     best = (float) Math.sqrt(along);
                     victim = bot;
