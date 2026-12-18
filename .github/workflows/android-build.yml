@@ -56,7 +56,7 @@ jobs:
             adb shell am start -W -n io.github.codedroider.librestrike/.AndroidLauncher
             2>&1 | tee "$RUNNER_TEMP/librestrike-launch.txt" || true;
             sleep 15;
-            adb logcat -d -t 1500 > "$RUNNER_TEMP/librestrike-logcat.txt";
+            adb logcat -d > "$RUNNER_TEMP/librestrike-logcat.txt";
             if ! adb shell pidof io.github.codedroider.librestrike >/dev/null;
             then grep -E 'AndroidRuntime|librestrike|FATAL EXCEPTION|Fatal signal|SIGSEGV|ActivityTaskManager|ActivityManager' "$RUNNER_TEMP/librestrike-logcat.txt" || true; exit 1; fi
 
