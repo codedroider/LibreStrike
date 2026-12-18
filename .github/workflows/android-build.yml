@@ -48,20 +48,18 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          script: |
-            apk_path="$(find android/build/outputs/apk/debug -name '*.apk' -type f -print -quit)"
-            test -n "$apk_path"
-            adb install -r "$apk_path"
-            adb logcat -c
-            adb shell am start -W -n io.github.codedroider.librestrike/.AndroidLauncher \
-              > "$RUNNER_TEMP/librestrike-launch.txt" 2>&1 || true
-            sleep 15
-            adb logcat -d -t 500 > "$RUNNER_TEMP/librestrike-logcat.txt"
-            cat "$RUNNER_TEMP/librestrike-launch.txt"
-            if ! adb shell pidof io.github.codedroider.librestrike >/dev/null; then
-              cat "$RUNNER_TEMP/librestrike-logcat.txt"
-              exit 1
-            fi
+          script: >-
+            apk_path="$(find android/build/outputs/apk/debug -name '*.apk' -type f -print -quit)";
+            test -n "$apk_path" || exit 1;
+            adb install -r "$apk_path" || exit 1;
+            adb logcat -c;
+            adb shell am start -W -n io.github.codedroider.librestrike/.AndroidLauncher
+            > "$RUNNER_TEMP/librestrike-launch.txt" 2>&1 || true;
+            sleep 15;
+            adb logcat -d -t 500 > "$RUNNER_TEMP/librestrike-logcat.txt";
+            cat "$RUNNER_TEMP/librestrike-launch.txt";
+            if ! adb shell pidof io.github.codedroider.librestrike >/dev/null;
+            then cat "$RUNNER_TEMP/librestrike-logcat.txt"; exit 1; fi
 
       - name: Upload emulator logs on failure
         if: failure()
