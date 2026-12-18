@@ -54,19 +54,20 @@ jobs:
             adb install -r "$apk_path" || exit 1;
             adb logcat -c;
             adb shell am start -W -n io.github.codedroider.librestrike/.AndroidLauncher
-            > "$RUNNER_TEMP/librestrike-launch.txt" 2>&1 || true;
+            2>&1 | tee "$RUNNER_TEMP/librestrike-launch.txt" || true;
             sleep 15;
-            adb logcat -d -t 500 > "$RUNNER_TEMP/librestrike-logcat.txt";
-            cat "$RUNNER_TEMP/librestrike-launch.txt";
+            adb logcat -d -t 1500 > "$RUNNER_TEMP/librestrike-logcat.txt";
             if ! adb shell pidof io.github.codedroider.librestrike >/dev/null;
-            then cat "$RUNNER_TEMP/librestrike-logcat.txt"; exit 1; fi
+            then grep -E 'AndroidRuntime|librestrike|FATAL EXCEPTION|Fatal signal|SIGSEGV|ActivityTaskManager|ActivityManager' "$RUNNER_TEMP/librestrike-logcat.txt" || true; exit 1; fi
 
       - name: Upload emulator logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: LibreStrike-emulator-logcat
-          path: ${{ runner.temp }}/librestrike-logcat.txt
+          path: |
+            ${{ runner.temp }}/librestrike-logcat.txt
+            ${{ runner.temp }}/librestrike-launch.txt
           if-no-files-found: ignore
           retention-days: 7
 
