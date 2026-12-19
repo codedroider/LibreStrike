@@ -41,14 +41,32 @@ logic.md - Shooting, Recoil, Spread, and Grenade Mechanics
   - Scoped + Standing Still: 0.05x base spread (pinpoint accuracy)
   - Unscoped (No-scope): 5.5x base spread
 
-5. Grenade Throwing & Physics:
-- Support Primary Throw (long arc), Secondary Underhand Toss (short drop), and Medium Throw.
-- he.glb / he2.glb: Detonates 1.5s after throw/bounce, dealing area explosion damage (reduced by Kevlar armor).
-- flash.glb: Detonates 1.5s after throw, blinding players based on view angle and distance.
-- smoke.glb: Deploys dense smoke cloud on rest for 18s; extinguishes active molotov.glb / incendiary.glb fire zones.
-- molotov.glb / incendiary.glb: Shatters on ground impact (or after air timer), creating a burning fire zone for 7s.
+5. Grenade Throwing Mechanics, Trail & Physics:
+- Pull-Pin & Release Flow:
+  - Pressing/holding the Throw button pulls the safety pin (plays pin-pull animation/sound) and readies the grenade.
+  - The fuse timer does NOT start while holding the pin in hand; it starts immediately upon release.
+  - Releasing the button spawns the physical grenade projectile slightly in front of the player camera with initial velocity along the camera forward vector + slight upward pitch offset.
+  - Switching to another weapon while holding a pulled pin cancels the throw safely without consuming the grenade.
+- No Pre-Throw Trajectory Preview (Motion Trail Only):
+  - Do NOT draw any predictive aiming arc or trajectory preview line before throwing in ANY game mode (including Training).
+  - Instead, render a dynamic 3D ribbon/motion trail behind the thrown grenade projectile in flight (similar to the player cube trail in Geometry Dash or classic CS grenade trails).
+  - The trail follows the grenade's exact path behind it, tapers off and fades out smoothly over ~0.5s - 0.8s, and uses subtle team/grenade color tinting (e.g., red/orange for HE/Molotov/Incendiary, white/grey for Smoke, light blue/white for Flashbang).
+- Three Throw Strengths (Mobile HUD Buttons or Tap/Hold Modes):
+  - Primary Throw (Full Overhand): 1.0x throw force (long distance, high arc, standard fire button release).
+  - Medium Throw: 0.65x throw force (mid-range over walls/boxes).
+  - Secondary Underhand Toss: 0.35x throw force (short drop right in front of the player or around tight corners).
+  - Player Velocity Inheritance: Add a fraction (~0.5x) of the player's current movement velocity to the grenade's launch velocity (running forward throws farther; moving backward shortens the throw).
+- Collision, Bouncing & Surface Physics:
+  - Use continuous sphere/capsule collision detection (or sub-stepped raycasts) against map geometry (.glb colliders) so fast grenades never tunnel through walls or floors.
+  - Bounce Physics: Reflect velocity off surface normals with restitution (bounciness ~0.45) and friction damping (~0.75) on each bounce, plus angular spin rotation in mid-air.
+  - Player Impact: Hitting an enemy or teammate deals minor impact damage (1-2 HP) and bounces the grenade back with heavy velocity loss.
+- Detonation & Per-Grenade Effects:
+  - he.glb / he2.glb (HE Grenade): Fuse timer 1.5s after release. Deals radial explosion damage (max ~98 HP unarmored, ~57 HP with Kevlar) with distance falloff and wall occlusion check.
+  - flash.glb (Flashbang): Fuse timer 1.5s after release. Applies white-screen blindness + ringing audio effect to players with line-of-sight; duration scales by distance and angle to crosshair (full blind when looking directly at flash, brief blind when turned away).
+  - smoke.glb (Smoke Grenade): Fuse starts only after the grenade comes to rest (velocity near zero) on the ground, then pops after 0.5s. Deploys a volumetric/billboard smoke cloud blocking vision for 18s. Immediately extinguishes active molotov.glb / incendiary.glb fire zones within its radius and prevents fire from spreading inside smoke.
+  - molotov.glb / incendiary.glb (Fire Grenades): Shatters immediately on contact with flat/walkable ground surfaces (slope < 45 degrees), bouncing off steep walls. Has a 2.0s mid-air failsafe timer (explodes harmlessly in mid-air if thrown too high without hitting ground). Creates a spreading ground fire zone for 7s that deals rapid tick damage (~40 HP/sec) to anyone standing inside.
 
 6. Important Instructions for AI Agent:
-- Store all weapon and grenade stats, recoil multipliers, and spread modifiers in a single centralized config file mapped directly to the exact .glb filenames.
-- Ensure mobile touch controls allow smooth drag-down recoil control while holding the shoot button.
+- Store all weapon and grenade stats, throw forces, fuse timers, recoil multipliers, and spread modifiers in a single centralized config file mapped directly to the exact .glb filenames.
+- Ensure mobile touch controls allow smooth drag-down recoil control while holding the shoot button, and provide clear HUD buttons for Primary Throw and Underhand Toss when a grenade is equipped.
 - NEVER launch an Android emulator or UI tests in GitHub Actions / CI.
