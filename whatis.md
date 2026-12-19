@@ -1,0 +1,2 @@
+t=terrorists
+ct=counterterrorists
