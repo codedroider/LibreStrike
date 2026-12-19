@@ -59,9 +59,7 @@ jobs:
             adb shell input tap 1610 1030;
             sleep 12;
             adb logcat -d > "$RUNNER_TEMP/librestrike-logcat.txt";
-            if ! adb shell pidof io.github.codedroider.librestrike >/dev/null
-                || grep -qE 'ClassCastException|Game frame failed|Could not load map' "$RUNNER_TEMP/librestrike-logcat.txt";
-            then grep -E 'AndroidRuntime|librestrike|FATAL EXCEPTION|ClassCastException|Game frame failed|Could not load map|Fatal signal|SIGSEGV|ActivityTaskManager|ActivityManager' "$RUNNER_TEMP/librestrike-logcat.txt" || true; exit 1; fi
+            if ! adb shell pidof io.github.codedroider.librestrike >/dev/null || grep -qE 'ClassCastException|Game frame failed|Could not load map' "$RUNNER_TEMP/librestrike-logcat.txt"; then grep -E 'AndroidRuntime|librestrike|FATAL EXCEPTION|ClassCastException|Game frame failed|Could not load map|Fatal signal|SIGSEGV|ActivityTaskManager|ActivityManager' "$RUNNER_TEMP/librestrike-logcat.txt" || true; exit 1; fi
 
       - name: Upload emulator logs on failure
         if: failure()
