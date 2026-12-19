@@ -1,5 +1,9 @@
 prices.md - Economy, Weapon Prices, and Kill Rewards
 
+> In TDM (5v5), all weapons are free and available to select without cash.
+> 
+> In Duels, a random weapon loadout is assigned each round, and both sides receive the exact same weapons.
+
 1. Starting Money & Limits:
 - Starting Cash (Pistol Round): $800 (Competitive 5v5 / Allies 2v2)
 - Max Cash Limit: $16,000
