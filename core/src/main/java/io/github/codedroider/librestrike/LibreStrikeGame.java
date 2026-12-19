@@ -53,22 +53,21 @@ public class LibreStrikeGame implements ApplicationListener {
     }
 
     private enum Weapon {
-        AKR("AKR", 30, 90, 34, 0.11f, 1.7f, Side.TERRORISTS),
-        AWP("AWP", 5, 30, 100, 1.15f, 2.8f, null),
-        G22("G22", 20, 80, 22, 0.19f, 1.3f, null),
-        ZEUS("ZEUS", 1, 4, 100, 0.9f, 1.4f, null),
-        DEAGLE("DEAGLE", 7, 35, 55, 0.38f, 1.7f, null),
-        M16("M16", 30, 90, 32, 0.105f, 1.8f, null),
-        M4("M4", 30, 90, 31, 0.105f, 1.8f, null),
-        M4A1("M4A1", 25, 75, 32, 0.11f, 1.7f, Side.COUNTER_TERRORISTS),
-        SM1014("SM1014", 8, 40, 18, 0.7f, 2.2f, null),
-        FABM("FABM", 7, 35, 20, 0.8f, 2.1f, null),
-        M60("M60", 75, 150, 28, 0.12f, 3.4f, null),
-        AKR12("AKR12", 30, 90, 36, 0.13f, 1.9f, null),
-        FAMAS("FAMAS", 25, 75, 29, 0.12f, 1.7f, null),
-        SPAS("SPAS", 8, 40, 20, 0.65f, 2.0f, null);
+        KNIFE("KNIFE", "knife.glb", 1, 0, 50, 0.6f, 0f, null),
+        G22("G22", "g22.glb", 20, 120, 22, 0.19f, 1.3f, null),
+        DEAGLE("DEAGLE", "deagle.glb", 7, 35, 55, 0.38f, 1.7f, null),
+        UZI("UZI", "uzi.glb", 32, 128, 24, 0.075f, 1.5f, Side.TERRORISTS),
+        P90("P90", "p90.glb", 50, 100, 24, 0.085f, 1.8f, null),
+        FAMAS("FAMAS", "famas.glb", 25, 90, 29, 0.12f, 1.7f, Side.COUNTER_TERRORISTS),
+        M4("M4", "m4.glb", 30, 90, 31, 0.105f, 1.8f, Side.COUNTER_TERRORISTS),
+        AKR("AKR", "akr.glb", 30, 90, 34, 0.11f, 1.7f, Side.TERRORISTS),
+        AWP("AWP", "awp.glb", 5, 30, 100, 1.15f, 2.8f, null),
+        SM1014("SM1014", "sm1014.glb", 7, 32, 18, 0.7f, 2.2f, null),
+        SPAS("SPAS-12", "spas.glb", 8, 32, 20, 0.65f, 2.0f, Side.COUNTER_TERRORISTS),
+        MALLARD("MALLARD", "mallard.glb", 2, 24, 45, 0.55f, 2.2f, Side.TERRORISTS);
 
         final String label;
+        final String modelFile;
         final int magazineSize;
         final int startingReserve;
         final int damage;
@@ -76,9 +75,10 @@ public class LibreStrikeGame implements ApplicationListener {
         final float reloadTime;
         final Side restrictedSide;
 
-        Weapon(String label, int magazineSize, int startingReserve, int damage,
+        Weapon(String label, String modelFile, int magazineSize, int startingReserve, int damage,
                float fireInterval, float reloadTime, Side restrictedSide) {
             this.label = label;
+            this.modelFile = modelFile;
             this.magazineSize = magazineSize;
             this.startingReserve = startingReserve;
             this.damage = damage;
@@ -93,19 +93,21 @@ public class LibreStrikeGame implements ApplicationListener {
     }
 
     private enum Grenade {
-        HE("HE", 100, 5f, 1),
-        FLASH("FLASH", 0, 7f, 2),
-        SMOKE("SMOKE", 0, 6f, 2),
-        MOLOTOV("MOLOTOV", 55, 4f, 1),
-        THERMITE("THERMITE", 55, 4f, 1);
+        HE("HE", "he.glb", 100, 5f, 1),
+        FLASH("FLASH", "flash.glb", 0, 7f, 2),
+        SMOKE("SMOKE", "smoke.glb", 0, 6f, 1),
+        MOLOTOV("MOLOTOV", "molotov.glb", 55, 4f, 1),
+        INCENDIARY("INCENDIARY", "incendiary.glb", 55, 4f, 1);
 
         final String label;
+        final String modelFile;
         final int damage;
         final float radius;
         final int startingCount;
 
-        Grenade(String label, int damage, float radius, int startingCount) {
+        Grenade(String label, String modelFile, int damage, float radius, int startingCount) {
             this.label = label;
+            this.modelFile = modelFile;
             this.damage = damage;
             this.radius = radius;
             this.startingCount = startingCount;
@@ -113,7 +115,7 @@ public class LibreStrikeGame implements ApplicationListener {
 
         boolean availableTo(Side side) {
             if (this == MOLOTOV) return side == Side.TERRORISTS;
-            if (this == THERMITE) return side == Side.COUNTER_TERRORISTS;
+            if (this == INCENDIARY) return side == Side.COUNTER_TERRORISTS;
             return true;
         }
     }
@@ -190,7 +192,7 @@ public class LibreStrikeGame implements ApplicationListener {
     private boolean highQuality = true;
     private boolean startupError;
     private String startupErrorMessage;
-    private Weapon currentWeapon = Weapon.AKR;
+    private Weapon currentWeapon = Weapon.KNIFE;
     private Grenade currentGrenade = Grenade.HE;
     private Side side = Side.TERRORISTS;
     private MapEntry menuMap = maps[0];
@@ -420,7 +422,7 @@ public class LibreStrikeGame implements ApplicationListener {
         if (tapped(25f, 16f, w * 0.25f, 48f)) {
             side = side.other();
             if (!currentWeapon.availableTo(side)) selectWeapon(Weapon.G22);
-            if (!currentGrenade.availableTo(side)) currentGrenade = side == Side.TERRORISTS ? Grenade.MOLOTOV : Grenade.THERMITE;
+            if (!currentGrenade.availableTo(side)) currentGrenade = side == Side.TERRORISTS ? Grenade.MOLOTOV : Grenade.INCENDIARY;
         } else if (tapped(w * 0.28f, 16f, w * 0.19f, 48f)) {
             arsenalFromGame = false;
             state = State.ARSENAL;
@@ -560,7 +562,7 @@ public class LibreStrikeGame implements ApplicationListener {
         if (!currentWeapon.availableTo(side)) currentWeapon = Weapon.G22;
         selectWeapon(currentWeapon);
         if (!currentGrenade.availableTo(side)) {
-            currentGrenade = side == Side.TERRORISTS ? Grenade.MOLOTOV : Grenade.THERMITE;
+            currentGrenade = side == Side.TERRORISTS ? Grenade.MOLOTOV : Grenade.INCENDIARY;
         }
         for (Grenade grenade : Grenade.values()) {
             grenadeInventory[grenade.ordinal()] = grenade.availableTo(side) ? grenade.startingCount : 0;
@@ -811,7 +813,8 @@ public class LibreStrikeGame implements ApplicationListener {
     }
 
     private void startReload() {
-        if (ammo < currentWeapon.magazineSize && reserve > 0 && reloadCooldown <= 0f) {
+        if (currentWeapon != Weapon.KNIFE && ammo < currentWeapon.magazineSize
+            && reserve > 0 && reloadCooldown <= 0f) {
             reloadCooldown = currentWeapon.reloadTime;
             fireCooldown = currentWeapon.reloadTime;
             reloading = true;
@@ -823,13 +826,13 @@ public class LibreStrikeGame implements ApplicationListener {
             fireCooldown = 0.25f;
             return;
         }
-        ammo--;
+        if (currentWeapon != Weapon.KNIFE) ammo--;
         fireCooldown = currentWeapon.fireInterval;
         rayStart.set(camera.position);
         rayEnd.set(camera.direction).nor().scl(80f).add(rayStart);
         direction.set(rayEnd).sub(rayStart);
         float segmentLengthSquared = direction.len2();
-        float best = currentWeapon == Weapon.ZEUS ? 8f : 80f;
+        float best = currentWeapon == Weapon.KNIFE ? 2.5f : 80f;
         Bot victim = null;
         for (int i = 0; i < bots.size; i++) {
             Bot bot = bots.get(i);
@@ -880,7 +883,7 @@ public class LibreStrikeGame implements ApplicationListener {
         grenadeEffectTime = 0.65f;
         if (currentGrenade == Grenade.FLASH) flashTime = 1.5f;
         if (currentGrenade == Grenade.SMOKE) smokeTime = 8f;
-        if (currentGrenade == Grenade.MOLOTOV || currentGrenade == Grenade.THERMITE) molotovTime = 5f;
+        if (currentGrenade == Grenade.MOLOTOV || currentGrenade == Grenade.INCENDIARY) molotovTime = 5f;
     }
 
     private void detonateGrenade() {

@@ -20,12 +20,15 @@ On Android, use the left side of the screen to move, the right side to look, the
 right button to fire, and the bottom HUD buttons to open the arsenal, switch or
 throw grenades, and reload. The upper-right menu button returns to the menu.
 Select Terrorists or Counter-Terrorists in the main menu; Molotov is exclusive
-to Terrorists and Thermite to Counter-Terrorists. Sensitivity and graphics
+to Terrorists and Incendiary to Counter-Terrorists. Sensitivity and graphics
 settings are saved on the device.
 
-The arsenal includes AKR, AWP, G22, Zeus, Deagle, M16, M4, M4A1, SM1014, FABM,
-M60, AKR12, Famas, and SPAS. HE, Flash, and Smoke grenades are available to both
-sides.
+The arsenal only lists weapons with models in `weapons/guns/`: Knife, G22,
+Deagle, Uzi, P90, Famas, M4, AKR, AWP, SM1014, SPAS-12, and Mallard. Uzi, AKR,
+and Mallard are Terrorist-only; Famas, M4, and SPAS-12 are Counter-Terrorist-only.
+HE, Flash, and Smoke grenades are shared; Molotov is Terrorist-only and
+Incendiary is Counter-Terrorist-only. Android packages these models from
+`android/assets/weapons/`.
 
 For desktop testing, WASD moves, Space jumps, mouse looks, left-click fires,
 R reloads, B opens the arsenal, T switches grenades, G throws one, and Escape

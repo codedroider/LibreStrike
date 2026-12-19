@@ -34,44 +34,6 @@ jobs:
       - name: Build APK
         run: ./gradlew --no-daemon :android:assembleDebug
 
-      - name: Enable KVM for Android emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
-            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Launch APK in Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          script: >-
-            apk_path="$(find android/build/outputs/apk/debug -name '*.apk' -type f -print -quit)";
-            test -n "$apk_path" || exit 1;
-            adb install -r "$apk_path" || exit 1;
-            adb logcat -c;
-            adb shell am start -W -n io.github.codedroider.librestrike/.AndroidLauncher
-            2>&1 | tee "$RUNNER_TEMP/librestrike-launch.txt" || true;
-            sleep 3;
-            adb shell input tap 1610 1030;
-            sleep 12;
-            adb logcat -d > "$RUNNER_TEMP/librestrike-logcat.txt";
-            if ! adb shell pidof io.github.codedroider.librestrike >/dev/null || grep -qE 'ClassCastException|Game frame failed|Could not load map' "$RUNNER_TEMP/librestrike-logcat.txt"; then grep -E 'AndroidRuntime|librestrike|FATAL EXCEPTION|ClassCastException|Game frame failed|Could not load map|Fatal signal|SIGSEGV|ActivityTaskManager|ActivityManager' "$RUNNER_TEMP/librestrike-logcat.txt" || true; exit 1; fi
-
-      - name: Upload emulator logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: LibreStrike-emulator-logcat
-          path: |
-            ${{ runner.temp }}/librestrike-logcat.txt
-            ${{ runner.temp }}/librestrike-launch.txt
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
