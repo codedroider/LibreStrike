@@ -14,7 +14,9 @@ import com.badlogic.gdx.graphics.g3d.attributes.ColorAttribute;
 import com.badlogic.gdx.graphics.g3d.environment.DirectionalLight;
 import com.badlogic.gdx.graphics.g3d.utils.ModelBuilder;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
@@ -26,6 +28,8 @@ import net.mgsx.gltf.scene3d.scene.SceneAsset;
 import net.mgsx.gltf.scene3d.scene.SceneManager;
 
 public class LibreStrikeGame implements ApplicationListener {
+    private static final float FONT_SCALE = 0.5f;
+
     private enum State {
         MENU,
         SETTINGS,
@@ -224,9 +228,16 @@ public class LibreStrikeGame implements ApplicationListener {
 
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
-        font = new BitmapFont();
+        FreeTypeFontGenerator fontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/Roboto.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter fontParameters =
+            new FreeTypeFontGenerator.FreeTypeFontParameter();
+        fontParameters.size = 30;
+        fontParameters.minFilter = Texture.TextureFilter.Linear;
+        fontParameters.magFilter = Texture.TextureFilter.Linear;
+        font = fontGenerator.generateFont(fontParameters);
+        fontGenerator.dispose();
         font.setColor(Color.WHITE);
-        font.getData().setScale(1.25f);
+        font.getData().setScale(1.25f * FONT_SCALE);
         modelBatch = new ModelBatch();
 
         environment = new Environment();
@@ -300,9 +311,9 @@ public class LibreStrikeGame implements ApplicationListener {
         float w = Gdx.graphics.getWidth();
         float h = Gdx.graphics.getHeight();
         batch.begin();
-        font.getData().setScale(2f);
+        font.getData().setScale(2f * FONT_SCALE);
         font.draw(batch, "LIBRESTRIKE", 30f, h - 22f);
-        font.getData().setScale(0.9f);
+        font.getData().setScale(0.9f * FONT_SCALE);
         font.setColor(new Color(0.72f, 0.78f, 0.86f, 1f));
         font.draw(batch, "SELECT MAP  |  " + side.label, 32f, h - 56f);
         font.setColor(Color.WHITE);
@@ -329,20 +340,20 @@ public class LibreStrikeGame implements ApplicationListener {
         shapes.end();
 
         batch.begin();
-        font.getData().setScale(1.1f);
+        font.getData().setScale(1.1f * FONT_SCALE);
         for (int i = 0; i < maps.length; i++) {
             int col = i % columns;
             int row = i / columns;
             float x = margin + col * (cardW + gap);
             float y = startY - row * (cardH + 8f);
             font.draw(batch, maps[i].name, x + 15f, y - 15f);
-            font.getData().setScale(0.72f);
+            font.getData().setScale(0.72f * FONT_SCALE);
             font.setColor(new Color(0.62f, 0.72f, 0.78f, 1f));
             font.draw(batch, maps[i].mode, x + 15f, y - 36f);
             font.setColor(Color.WHITE);
-            font.getData().setScale(1.1f);
+            font.getData().setScale(1.1f * FONT_SCALE);
         }
-        font.getData().setScale(1f);
+        font.getData().setScale(1f * FONT_SCALE);
         batch.end();
 
         drawButton(25f, 16f, w * 0.25f, 48f, side.label, true);
@@ -356,10 +367,10 @@ public class LibreStrikeGame implements ApplicationListener {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         if (batch == null || font == null) return;
         batch.begin();
-        font.getData().setScale(1.25f);
+        font.getData().setScale(1.25f * FONT_SCALE);
         font.setColor(Color.WHITE);
         font.draw(batch, "LIBRESTRIKE FAILED TO START", 24f, Gdx.graphics.getHeight() - 32f);
-        font.getData().setScale(0.8f);
+        font.getData().setScale(0.8f * FONT_SCALE);
         String message = startupErrorMessage == null ? "See Android logcat for details." : startupErrorMessage;
         font.draw(batch, message, 24f, Gdx.graphics.getHeight() - 70f,
             Gdx.graphics.getWidth() - 48f, com.badlogic.gdx.utils.Align.left, true);
@@ -372,7 +383,7 @@ public class LibreStrikeGame implements ApplicationListener {
         shapes.rect(x, y, width, height);
         shapes.end();
         batch.begin();
-        font.getData().setScale(0.82f);
+        font.getData().setScale(0.82f * FONT_SCALE);
         font.setColor(Color.WHITE);
         font.draw(batch, label, x + 10f, y + height * 0.62f, width - 20f,
             com.badlogic.gdx.utils.Align.center, true);
@@ -430,7 +441,7 @@ public class LibreStrikeGame implements ApplicationListener {
         drawButton(w * 0.16f, h * 0.39f, w * 0.68f, 56f, highQuality ? "GRAPHICS: HIGH" : "GRAPHICS: LOW", false);
         batch.begin();
         font.setColor(Color.WHITE);
-        font.getData().setScale(1f);
+        font.getData().setScale(1f * FONT_SCALE);
         font.draw(batch, "Touch sensitivity: " + String.format(java.util.Locale.US, "%.2f", touchSensitivity),
             w * 0.34f, h * 0.52f);
         batch.end();
@@ -442,7 +453,7 @@ public class LibreStrikeGame implements ApplicationListener {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT | GL20.GL_DEPTH_BUFFER_BIT);
         batch.begin();
         font.setColor(Color.WHITE);
-        font.getData().setScale(1.8f);
+        font.getData().setScale(1.8f * FONT_SCALE);
         font.draw(batch, title, 30f, Gdx.graphics.getHeight() - 24f);
         batch.end();
     }
@@ -821,7 +832,7 @@ public class LibreStrikeGame implements ApplicationListener {
         float best = currentWeapon == Weapon.ZEUS ? 8f : 80f;
         Bot victim = null;
         for (int i = 0; i < bots.size; i++) {
-            Bot bot = bots.items[i];
+            Bot bot = bots.get(i);
             if (bot.health <= 0f) continue;
             closest.set(bot.position).sub(rayStart);
             float projection = MathUtils.clamp(closest.dot(direction) / segmentLengthSquared, 0f, 1f);
@@ -876,7 +887,7 @@ public class LibreStrikeGame implements ApplicationListener {
         grenadePending = false;
         if (currentGrenade.damage <= 0) return;
         for (int i = 0; i < bots.size; i++) {
-            Bot bot = bots.items[i];
+            Bot bot = bots.get(i);
             if (bot.health <= 0f) continue;
             float distance = bot.position.dst(grenadePosition);
             if (distance <= currentGrenade.radius) {
@@ -892,7 +903,7 @@ public class LibreStrikeGame implements ApplicationListener {
 
     private void updateBots(float dt) {
         for (int i = 0; i < bots.size; i++) {
-            Bot bot = bots.items[i];
+            Bot bot = bots.get(i);
             if (bot.health <= 0f) {
                 bot.respawnTime -= dt;
                 if (bot.respawnTime <= 0f) {
@@ -935,7 +946,7 @@ public class LibreStrikeGame implements ApplicationListener {
                     camera.position.set(0f, 1.7f, 8f);
                 }
             }
-            botInstances.items[i].transform.setToTranslation(bot.position);
+            botInstances.get(i).transform.setToTranslation(bot.position);
         }
     }
 
@@ -953,8 +964,8 @@ public class LibreStrikeGame implements ApplicationListener {
 
         modelBatch.begin(camera);
         for (int i = 0; i < botInstances.size; i++) {
-            if (bots.items[i].health > 0f) {
-                modelBatch.render(botInstances.items[i], environment);
+            if (bots.get(i).health > 0f) {
+                modelBatch.render(botInstances.get(i), environment);
             }
         }
         modelBatch.end();
@@ -966,7 +977,7 @@ public class LibreStrikeGame implements ApplicationListener {
         float w = Gdx.graphics.getWidth();
         float h = Gdx.graphics.getHeight();
         batch.begin();
-        font.getData().setScale(1f);
+        font.getData().setScale(1f * FONT_SCALE);
         font.setColor(Color.WHITE);
         font.draw(batch, selectedMap.name + "  /  " + selectedMap.mode, 24f, h - 24f);
         font.draw(batch, side.label + "  KILLS " + kills + "   DEATHS " + deaths, 24f, h - 48f);
